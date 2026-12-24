@@ -146,14 +146,16 @@ class App:
                       lightcolor=[("disabled", self.C_PANEL2)],
                       darkcolor=[("disabled", self.C_PANEL2)])
         self.btn_help = ttk.Button(header, text="说明书", command=self.show_help,
-                                   style="Header.TButton", cursor="hand2")
+                                   style="Header.TButton", width=0, cursor="hand2")
         self.btn_help.pack(side="right")
+        self.btn_site = ttk.Button(
+            header, text="氪佬官网 ↗", style="Header.TButton", width=0, cursor="hand2",
+            command=lambda: webbrowser.open_new_tab("https://claude.kk666.best/"))
+        self.btn_site.pack(side="right", padx=(0, 8))
         self.btn_release = ttk.Button(
-            header, text="小黑客户端发布页 ↗", style="Header.TButton", cursor="hand2",
+            header, text="小黑客户端发布页 ↗", style="Header.TButton", width=0, cursor="hand2",
             command=lambda: webbrowser.open_new_tab("https://claude.kk666.best/kk/desktop/launch/"))
         self.btn_release.pack(side="right", padx=(0, 8))
-        tk.Label(header, text="v2.2", font=(mono_font, 10), fg=self.C_MUTED,
-                 bg=self.C_BG).pack(side="right", padx=12)
 
         footer = tk.Frame(root, bg=self.C_BG)
         footer.pack(side="bottom", fill="x", padx=20, pady=(0, 12))
