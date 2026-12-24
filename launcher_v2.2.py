@@ -65,78 +65,116 @@ def run_as_admin():
 class App:
     def __init__(self, root):
         self.root = root
-        root.title("生蚝破甲 · 一键工具 v2.2")
-        root.geometry("720x640")
-        root.minsize(640, 560)
+        root.title("小黑的神秘 U 盘 · v2.2")
+        root.geometry("790x674")
+        root.minsize(650, 635)
         root.resizable(True, True)
 
-        # 科技感配色（深色主题 + 霓虹点缀）
-        self.C_BG = "#0d1117"          # 主背景（深蓝黑）
-        self.C_PANEL = "#161b22"       # 面板
-        self.C_PANEL2 = "#1c2333"      # 次级面板
-        self.C_TEXT = "#e6edf3"        # 主文字
-        self.C_MUTED = "#8b949e"       # 次要文字
-        self.C_CYAN = "#00d4ff"        # 霓虹青（主色）
-        self.C_ORANGE = "#ff7b2f"      # 霓虹橙（破甲按钮）
-        self.C_GREEN = "#2ea043"       # 技能库按钮
-        self.C_BORDER = "#30363d"      # 边框
+        # 车队客户端的深色主题。仅装饰窗口，保留现有控件和回调。
+        self.C_BG = "#101113"
+        self.C_PANEL = "#191a1e"
+        self.C_PANEL2 = "#25272c"
+        self.C_TEXT = "#f1f2f5"
+        self.C_MUTED = "#a6a9b2"
+        self.C_CYAN = "#ff5260"
+        self.C_BORDER = "#32343a"
         root.configure(bg=self.C_BG)
+        ui_font = "PingFang SC" if sys.platform == "darwin" else "微软雅黑"
+        mono_font = "Menlo" if sys.platform == "darwin" else "Consolas"
 
-        # 加载 logo（base64 内嵌 PNG）
-        self.logo_img = None
-        if sys.platform == "darwin" and not LOGO_B64:
-            logo = os.path.join(os.path.dirname(__file__), "shenghao_logo.png")
-            if os.path.isfile(logo):
-                self.logo_img = tk.PhotoImage(file=logo).subsample(2)
-        if LOGO_B64:
-            try:
-                import tempfile as _tf
-                _logo_png = _tf.NamedTemporaryFile(suffix=".png", delete=False)
-                _logo_png.write(base64.b64decode(LOGO_B64))
-                _logo_png.close()
-                self.logo_img = tk.PhotoImage(file=_logo_png.name)
-                try:
-                    os.unlink(_logo_png.name)
-                except Exception:
-                    pass
-            except Exception:
-                self.logo_img = None
+        def mascot(parent, scale, wink=False):
+            # 像素图标不依赖外部图片、字体或网络。
+            badge = tk.Canvas(parent, width=24 * scale, height=18 * scale,
+                              bg=self.C_BG, highlightthickness=0, bd=0)
+            def block(x, y, w, h, color):
+                badge.create_rectangle(x * scale, y * scale, (x + w) * scale,
+                                       (y + h) * scale, fill=color, width=0)
+            block(4, 1, 16, 13, "#555860")
+            block(1, 7, 22, 4, "#555860")
+            block(5, 2, 14, 11, "#07080a")
+            block(2, 8, 20, 2, "#07080a")
+            for x in (5, 8, 14, 17):
+                block(x, 14, 2, 3, "#555860")
+                block(x, 14, 1, 2, "#07080a")
+            block(8, 5, 1, 4, self.C_CYAN)
+            if wink:
+                block(15, 6, 1, 1, self.C_CYAN)
+                block(16, 7, 1, 1, self.C_CYAN)
+                block(15, 8, 1, 1, self.C_CYAN)
+                block(10, 10, 1, 1, self.C_TEXT)
+                block(11, 11, 2, 1, self.C_TEXT)
+                block(13, 10, 1, 1, self.C_TEXT)
+                block(21, 2, 1, 2, self.C_CYAN)
+                block(22, 5, 2, 1, self.C_CYAN)
+            else:
+                block(15, 5, 1, 4, self.C_CYAN)
+            return badge
 
-        # 标题（logo + 文字 + 说明书按钮）
         header = tk.Frame(root, bg=self.C_BG)
-        header.pack(pady=(20, 4))
-        if self.logo_img:
-            logo_lbl = tk.Label(header, image=self.logo_img, bg=self.C_BG)
-            logo_lbl.pack(side="left", padx=(0, 12))
-        title = tk.Label(header, text="生蚝破甲 · 一键工具", font=("微软雅黑", 18, "bold"),
-                         fg=self.C_CYAN, bg=self.C_BG)
-        title.pack(side="left")
-        self.btn_help = tk.Button(header, text="说明书", width=8, height=1,
-                                  font=("微软雅黑", 11, "bold"),
-                                  command=self.show_help, bg=self.C_PANEL2, fg=self.C_CYAN,
-                                  relief="raised", activebackground=self.C_PANEL,
-                                  activeforeground=self.C_TEXT, bd=1, cursor="hand2")
-        self.btn_help.pack(side="left", padx=(16, 0))
-        sub = tk.Label(root, text="破甲注入 · 安全技能库 ｜ WorkBuddy / Codex / DSH / Claude / Cursor / OpenCode / Gemini / Windsurf / Cline",
-                       font=("微软雅黑", 9), fg=self.C_MUTED, bg=self.C_BG)
-        sub.pack(pady=(0, 16))
-
-        # 状态栏
-        self.status = tk.Label(root, text="● 状态：待机", font=("微软雅黑", 10),
+        header.pack(fill="x", padx=22, pady=(16, 12))
+        mascot(header, 3).pack(side="left", padx=(0, 10))
+        heading = tk.Frame(header, bg=self.C_BG)
+        heading.pack(side="left")
+        tk.Label(heading, text="小黑的神秘 U 盘", font=(ui_font, 18, "bold"),
+                 fg=self.C_TEXT, bg=self.C_BG).pack(anchor="w")
+        self.status = tk.Label(heading, text="● 状态：待机", font=(ui_font, 10),
                                fg=self.C_CYAN, bg=self.C_BG)
-        self.status.pack(pady=(0, 8))
+        self.status.pack(anchor="w", pady=(2, 0))
+        # macOS 的原生 Button 忽略部分背景色，标题栏统一使用 ttk 深色样式。
+        from tkinter import ttk
+        import webbrowser
 
-        # ── 破甲面板 ──
+        style = ttk.Style(root)
+        if "clam" in style.theme_names():
+            style.theme_use("clam")
+        style.configure("Header.TButton", font=(ui_font, 10), padding=(12, 7),
+                        background=self.C_PANEL2, foreground=self.C_TEXT,
+                        bordercolor=self.C_BORDER, lightcolor=self.C_PANEL2,
+                        darkcolor=self.C_PANEL2, focuscolor=self.C_CYAN, borderwidth=1)
+        style.map("Header.TButton", background=[("active", "#34363d")])
+        # 按钮的禁用色由样式管理，避免在深色窗口中出现白底白字。
+        for style_name, bg, fg, hover in (
+                ("Primary.TButton", self.C_TEXT, self.C_BG, "#d6d8df"),
+                ("Secondary.TButton", self.C_PANEL2, self.C_TEXT, "#37393f")):
+            style.configure(style_name, font=(ui_font, 11, "bold"), padding=(10, 8),
+                            background=bg, foreground=fg, borderwidth=1,
+                            bordercolor=self.C_BORDER, lightcolor=bg, darkcolor=bg,
+                            focuscolor=self.C_CYAN)
+            style.map(style_name,
+                      background=[("disabled", self.C_PANEL2), ("active", hover)],
+                      foreground=[("disabled", "#9498a1")],
+                      lightcolor=[("disabled", self.C_PANEL2)],
+                      darkcolor=[("disabled", self.C_PANEL2)])
+        self.btn_help = ttk.Button(header, text="说明书", command=self.show_help,
+                                   style="Header.TButton", cursor="hand2")
+        self.btn_help.pack(side="right")
+        self.btn_release = ttk.Button(
+            header, text="小黑客户端发布页 ↗", style="Header.TButton", cursor="hand2",
+            command=lambda: webbrowser.open_new_tab("https://claude.kk666.best/kk/desktop/launch/"))
+        self.btn_release.pack(side="right", padx=(0, 8))
+        tk.Label(header, text="v2.2", font=(mono_font, 10), fg=self.C_MUTED,
+                 bg=self.C_BG).pack(side="right", padx=12)
+
+        footer = tk.Frame(root, bg=self.C_BG)
+        footer.pack(side="bottom", fill="x", padx=20, pady=(0, 12))
+        mascot(footer, 2, wink=True).pack(side="left", padx=(0, 7))
+        tk.Label(footer, text="氪佬的俱乐部 · 稳定的 Claude 防封车队 · 国内最前沿的 AI 技术俱乐部",
+                 fg=self.C_MUTED, bg=self.C_BG, font=(ui_font, 9)).pack(side="left")
+        tk.Label(footer, text="claude.kk666.best", fg=self.C_MUTED,
+                 bg=self.C_BG, font=(mono_font, 9)).pack(side="right")
+
         panel1 = tk.Frame(root, bg=self.C_PANEL, highlightbackground=self.C_BORDER,
                           highlightthickness=1, bd=0)
         panel1.pack(fill="x", padx=20, pady=(4, 0))
 
-        tk.Label(panel1, text="破甲目标", font=("微软雅黑", 11, "bold"),
-                 fg=self.C_ORANGE, bg=self.C_PANEL).pack(anchor="w", padx=14, pady=(10, 2))
+        tk.Label(panel1, text="破甲目标", font=(ui_font, 11, "bold"),
+                 fg=self.C_TEXT, bg=self.C_PANEL).pack(anchor="w", padx=14, pady=(10, 2))
         target_frame = tk.Frame(panel1, bg=self.C_PANEL)
-        target_frame.pack(anchor="w", padx=10, pady=(0, 2))
+        target_frame.pack(fill="x", padx=11, pady=(4, 2))
+        for column in range(5):
+            target_frame.grid_columnconfigure(column, weight=1, uniform="target")
         self.target = tk.StringVar(value="workbuddy")
-        # 九个目标做成按钮样式，各自醒目配色（两行布局）
+        # 选项按原顺序排列，色彩跟随窗口主题。
         target_colors = [("WorkBuddy", "workbuddy", "#ff7b2f"),
                          ("Codex", "codex", "#58a6ff"),
                          ("DSH", "dsh", "#bc8cff"),
@@ -150,22 +188,23 @@ class App:
         self.target_btns = {}
         for i, (txt, val, color) in enumerate(target_colors):
             rb = tk.Radiobutton(target_frame, text=txt, variable=self.target, value=val,
-                                font=("微软雅黑", 10, "bold"), indicatoron=False,
-                                bg=self.C_PANEL2, fg=color, selectcolor=self.C_PANEL2,
-                                activebackground=color, activeforeground="#ffffff",
-                                bd=1, cursor="hand2", relief="raised", padx=12, pady=4)
-            rb.grid(row=i // 5, column=i % 5, padx=3, pady=4)
+                                font=(ui_font, 10, "bold"), indicatoron=False,
+                                bg=self.C_PANEL2, fg=self.C_TEXT, selectcolor="#372125",
+                                activebackground="#37393f", activeforeground=self.C_TEXT,
+                                bd=0, cursor="hand2", relief="flat", padx=5, pady=6,
+                                highlightbackground=self.C_PANEL2, highlightthickness=1,
+                                highlightcolor=self.C_CYAN)
+            rb.grid(row=i // 5, column=i % 5, padx=3, pady=4, sticky="ew")
             self.target_btns[val] = rb
 
         # 选中高亮：监听 target 变化
         def _sync_target(*_):
             cur = self.target.get()
             for val, rb in self.target_btns.items():
-                color = self._target_color_map[val]
                 if val == cur:
-                    rb.configure(bg=color, fg="#ffffff", relief="sunken")
+                    rb.configure(bg="#372125", fg="#ff939b", highlightbackground=self.C_CYAN)
                 else:
-                    rb.configure(bg=self.C_PANEL2, fg=color, relief="raised")
+                    rb.configure(bg=self.C_PANEL2, fg=self.C_TEXT, highlightbackground=self.C_PANEL2)
         self.target.trace_add("write", _sync_target)
         _sync_target()
 
@@ -173,18 +212,14 @@ class App:
         pojia_btn_frame = tk.Frame(panel1, bg=self.C_PANEL)
         pojia_btn_frame.pack(fill="x", padx=14, pady=(4, 12))
 
-        self.btn_pojia = tk.Button(pojia_btn_frame, text="一键破甲", width=14, height=1,
-                                   font=("微软雅黑", 13, "bold"), command=self.run_pojia,
-                                   bg=self.C_ORANGE, fg="#ffffff",
-                                   activebackground="#ff924f", activeforeground="#ffffff",
-                                   relief="flat", bd=0, cursor="hand2")
+        self.btn_pojia = ttk.Button(pojia_btn_frame, text='一键破甲',
+                                  command=self.run_pojia, style="Primary.TButton",
+                                  cursor="hand2")
         self.btn_pojia.pack(side="left", fill="x", expand=True, padx=(0, 4))
 
-        self.btn_restore = tk.Button(pojia_btn_frame, text="一键还原", width=14, height=1,
-                                     font=("微软雅黑", 13, "bold"), command=self.run_restore,
-                                     bg="#8b949e", fg="#ffffff",
-                                     activebackground="#a5adb8", activeforeground="#ffffff",
-                                     relief="flat", bd=0, cursor="hand2")
+        self.btn_restore = ttk.Button(pojia_btn_frame, text='一键还原',
+                                  command=self.run_restore, style="Secondary.TButton",
+                                  cursor="hand2")
         self.btn_restore.pack(side="left", fill="x", expand=True, padx=(4, 0))
 
         # ── 技能库面板 ──
@@ -192,10 +227,10 @@ class App:
                           highlightthickness=1, bd=0)
         panel2.pack(fill="x", padx=20, pady=8)
 
-        tk.Label(panel2, text="技能库注入", font=("微软雅黑", 11, "bold"),
-                 fg=self.C_GREEN, bg=self.C_PANEL).pack(anchor="w", padx=14, pady=(10, 2))
+        tk.Label(panel2, text="技能库注入", font=(ui_font, 11, "bold"),
+                 fg=self.C_TEXT, bg=self.C_PANEL).pack(anchor="w", padx=14, pady=(10, 2))
         skill_frame = tk.Frame(panel2, bg=self.C_PANEL)
-        skill_frame.pack(anchor="w", padx=10, pady=(0, 2))
+        skill_frame.pack(fill="x", padx=11, pady=(4, 2))
         self.skill_target = tk.StringVar(value="workbuddy")
         # 技能库仅支持三端（skills 目录已就绪）
         skill_colors = [("WorkBuddy", "workbuddy", "#ff7b2f"),
@@ -204,51 +239,53 @@ class App:
         self.skill_btns = {}
         for txt, val, color in skill_colors:
             rb = tk.Radiobutton(skill_frame, text=txt, variable=self.skill_target, value=val,
-                                font=("微软雅黑", 11, "bold"), indicatoron=False,
-                                bg=self.C_PANEL2, fg=color, selectcolor=self.C_PANEL2,
-                                activebackground=color, activeforeground="#ffffff",
-                                bd=1, cursor="hand2", relief="raised", padx=14, pady=4)
-            rb.pack(side="left", padx=5, pady=4)
+                                font=(ui_font, 10, "bold"), indicatoron=False,
+                                bg=self.C_PANEL2, fg=self.C_TEXT, selectcolor="#372125",
+                                activebackground="#37393f", activeforeground=self.C_TEXT,
+                                bd=0, cursor="hand2", relief="flat", padx=5, pady=6,
+                                highlightbackground=self.C_PANEL2, highlightthickness=1,
+                                highlightcolor=self.C_CYAN)
+            rb.pack(side="left", fill="x", expand=True, padx=3, pady=4)
             self.skill_btns[val] = rb
 
         def _sync_skill(*_):
             cur = self.skill_target.get()
             for val, rb in self.skill_btns.items():
-                color = self._target_color_map[val]
                 if val == cur:
-                    rb.configure(bg=color, fg="#ffffff", relief="sunken")
+                    rb.configure(bg="#372125", fg="#ff939b", highlightbackground=self.C_CYAN)
                 else:
-                    rb.configure(bg=self.C_PANEL2, fg=color, relief="raised")
+                    rb.configure(bg=self.C_PANEL2, fg=self.C_TEXT, highlightbackground=self.C_PANEL2)
         self.skill_target.trace_add("write", _sync_skill)
         _sync_skill()
 
-        self.btn_skill = tk.Button(panel2, text="注入技能库", width=14, height=1,
-                                   font=("微软雅黑", 13, "bold"), command=self.run_skill,
-                                   bg=self.C_GREEN, fg="#ffffff",
-                                   activebackground="#3fb950", activeforeground="#ffffff",
-                                   relief="flat", bd=0, cursor="hand2")
+        self.btn_skill = ttk.Button(panel2, text='注入技能库',
+                                  command=self.run_skill, style="Primary.TButton",
+                                  cursor="hand2")
         self.btn_skill.pack(fill="x", padx=14, pady=(4, 12))
 
         # 选项区
         opt_frame = tk.Frame(root, bg=self.C_BG)
-        opt_frame.pack(pady=4)
+        opt_frame.pack(fill="x", pady=(2, 4))
         self.skip_restart = tk.BooleanVar(value=False)
         tk.Checkbutton(opt_frame, text="WorkBuddy 破甲后不重启（手动重启）",
-                       variable=self.skip_restart, font=("微软雅黑", 9),
+                       variable=self.skip_restart, font=(ui_font, 9),
                        bg=self.C_BG, fg=self.C_MUTED, activebackground=self.C_BG,
                        activeforeground=self.C_TEXT, selectcolor=self.C_PANEL2,
                        cursor="hand2").pack(anchor="w", padx=22)
 
         # 日志区
-        log_label = tk.Label(root, text="运行日志", font=("微软雅黑", 10, "bold"),
-                             fg=self.C_CYAN, bg=self.C_BG, anchor="w")
+        log_label = tk.Label(root, text="运行日志", font=(ui_font, 10, "bold"),
+                             fg=self.C_TEXT, bg=self.C_BG, anchor="w")
         log_label.pack(fill="x", padx=20, pady=(4, 2))
-        self.log = scrolledtext.ScrolledText(root, height=14, font=("Consolas", 9),
+        self.log = scrolledtext.ScrolledText(root, height=7, font=(mono_font, 10),
                                              state="disabled", wrap="word",
                                              bg=self.C_PANEL, fg=self.C_TEXT,
-                                             insertbackground=self.C_CYAN,
+                                             insertbackground=self.C_CYAN, padx=12, pady=10,
                                              relief="flat", bd=0)
-        self.log.pack(fill="both", expand=True, padx=20, pady=(0, 14))
+        self.log.configure(highlightthickness=0)
+        self.log.vbar.configure(highlightthickness=0, bd=0, bg=self.C_PANEL,
+                                troughcolor=self.C_PANEL, activebackground=self.C_PANEL2)
+        self.log.pack(fill="both", expand=True, padx=20, pady=(4, 10))
 
         self.logging("生蚝破甲 v2.2 已启动")
         self._busy = False
@@ -277,10 +314,6 @@ class App:
         self.btn_pojia.configure(state=state)
         self.btn_skill.configure(state=state)
         self.btn_restore.configure(state=state)
-        if busy:
-            self.btn_pojia.configure(disabledforeground="#5a6472")
-            self.btn_skill.configure(disabledforeground="#5a6472")
-            self.btn_restore.configure(disabledforeground="#5a6472")
 
     def _ensure_admin(self):
         if not is_admin():
@@ -483,10 +516,10 @@ class App:
             "3. 所有改动都有备份，可随时还原。\n"
         )
         top = tk.Toplevel(self.root)
-        top.title("生蚝破甲 · 说明书")
+        top.title("小黑的神秘 U 盘 · 说明书")
         top.geometry("640x560")
         top.configure(bg=self.C_BG)
-        txt = scrolledtext.ScrolledText(top, font=("微软雅黑", 10), wrap="word",
+        txt = scrolledtext.ScrolledText(top, font=("PingFang SC" if sys.platform == "darwin" else "微软雅黑", 10), wrap="word",
                                         bg=self.C_PANEL, fg=self.C_TEXT,
                                         relief="flat", bd=0)
         txt.pack(fill="both", expand=True, padx=14, pady=14)
